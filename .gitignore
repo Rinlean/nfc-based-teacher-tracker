@@ -1,0 +1,10 @@
+# Local data and credentials
+/tracker.db
+/tracker.db-*
+/src/reader_config.h
+
+# Build and editor output
+/.pio/
+/.vscode/
+__pycache__/
+*.py[cod]
