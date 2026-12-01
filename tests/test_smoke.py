@@ -35,7 +35,7 @@ try:
     assert admin("/api/admin/teacher", {"uid": "04aabbcc", "name": "Prof. Santos"})[0] == 200
     assert scan("04AABBCC")[1]["name"] == "Prof. Santos"
     t = call("/api/teachers")[1]["teachers"][0]
-    assert (t["name"], t["location"]) == ("Prof. Santos", "CC101") and t["ts"]
+    assert (t["name"], t["location"], t["category"], t["reader"]) == ("Prof. Santos", "CC101", "class", "CC101") and t["ts"]
     assert "uid" not in t                                              # public API never leaks tag ids
 
     assert admin("/api/admin/visibility", {"uid": "04AABBCC", "visible": False})[0] == 200
@@ -50,7 +50,26 @@ try:
 
     assert scan("04AABBCC", reader="CCIT_OFFICE")[1]["location"] == "CCIT_OFFICE"
     assert call("/api/teachers")[1]["teachers"][0]["location"] == "CCIT_OFFICE"
-    assert len(admin("/api/admin")[1]["readers"]) == 2
+    readers = admin("/api/admin")[1]["readers"]
+    assert len(readers) == 2 and all("category" in r for r in readers)
+
+    assert admin("/api/admin/reader", {"id": "CCIT_OFFICE", "location": "CCIT Faculty Room", "category": "office"})[0] == 200
+    t = call("/api/teachers")[1]["teachers"][0]
+    assert (t["location"], t["category"], t["reader"]) == ("CCIT Faculty Room", "office", "CCIT_OFFICE")
+    assert any(r["id"] == "CCIT_OFFICE" and r["category"] == "office" for r in admin("/api/admin")[1]["readers"])
+    assert admin("/api/admin/reader", {"id": "CCIT_OFFICE", "location": "CCIT Faculty Room", "category": "out"})[0] == 400
+    assert admin("/api/admin/reader", {"id": "CCIT_OFFICE", "location": "Faculty Office 1"})[0] == 200
+    assert call("/api/teachers")[1]["teachers"][0]["category"] == "office"
+
+    with urllib.request.urlopen(BASE + "/", timeout=3) as r:
+        assert r.status == 200
+        html = r.read().decode("utf-8")
+        for needle in ('id="latest-tap-banner"', 'id="count-office"', 'id="count-class"', 'id="admin-readers"'):
+            assert needle in html
+        assert "count-out" not in html and 'data-status="out"' not in html
+        assert "enable-alerts-btn" not in html and "notify-btn" not in html
+    with urllib.request.urlopen(BASE + "/assets/teacherTracker.png", timeout=3) as r:
+        assert r.status == 200
 
     admin("/api/admin/teacher", {"uid": "04AABBCC", "name": ""})       # empty name removes
     assert call("/api/teachers")[1]["teachers"] == []

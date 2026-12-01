@@ -1,369 +1,527 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Faculty Check-In Directory</title>
-<style>
-  :root { color-scheme:light; --ink:#182d2b; --muted:#4d625e; --green:#20594e; --line:#dce5df; --paper:#f6f7f1; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui,sans-serif; }
-  .wrap { width:min(1120px,calc(100% - 40px)); margin:auto; }
-  .top { background:#143b35; color:#fff; }
-  nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-block:18px; border-bottom:1px solid #ffffff38; }
-  .brand { font-weight:750; }
-  nav button { border:1px solid #9fbdb0; background:transparent; }
-  .intro { padding:clamp(36px,7vw,20px) 0; }
-  .college { font-size:.81rem; letter-spacing:.09em; text-transform:uppercase; color:#c7e3d4; margin:0; }
-  h1 { font:normal clamp(2.5rem,7vw,5rem)/1.03 Georgia,serif; margin:.2em 0; }
-  .intro p:last-child { max-width:570px; margin:16px 0 0; color:#e0ede6; }
-  main { padding-block:28px 64px; }
-  h2,h3,p { margin-top:0; }
-  h2 { margin-bottom:.35rem; font-size:1.55rem; }
-  .status { margin:0; color:var(--muted); }
-  .toolbar,.actions,.field-row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
-  .toolbar { margin:24px 0 16px; }
-  label { display:grid; gap:5px; font-weight:650; flex:1 1 170px; }
-  .search { flex:2 1 220px; }
-  input,select,button { font:inherit; border-radius:8px; padding:9px 12px; min-height:44px; }
-  input,select { width:100%; border:1px solid #aebfb7; background:white; color:var(--ink); }
-  button { border:1px solid transparent; color:white; background:var(--green); cursor:pointer; font-weight:650; }
-  button.secondary { border-color:#aebfb7; background:white; color:var(--green); }
-  button.danger { color:#982e2e; }
-  button:disabled { opacity:.6; cursor:wait; }
-  :focus-visible { outline:3px solid #ba751c; outline-offset:3px; }
-  #grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,285px),1fr)); gap:14px; }
-  .card,.empty,.panel { background:white; border:1px solid var(--line); border-radius:14px; padding:20px; overflow-wrap:anywhere; }
-  .card h3 { margin:0 0 16px; font-size:1.14rem; }
-  .card dl { margin:0; }
-  .card dt { color:var(--muted); font-size:.86rem; }
-  .card dd { margin:0 0 8px; }
-  .place { color:var(--green); font-size:1.25rem; font-weight:750; }
-  .empty { grid-column:1/-1; margin:0; color:var(--muted); }
-  #connection { min-height:1.55em; margin-bottom:12px; }
-  #admin h3 { margin:24px 0 8px; }
-  #admin .panel { display:grid; gap:12px; }
-  #admin .panel p { margin:0; }
-  #admin .panel + .panel { margin-top:10px; }
-  #login { max-width:460px; margin:18px 0 8px; }
-  #feedback { min-height:1.55em; margin:12px 0; color:var(--green); }
-  [hidden] { display:none !important; }
-  @media(max-width:480px) { .wrap { width:calc(100% - 28px); } .toolbar label { flex-basis:100%; } }
-  .brand {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  max-width: 180px;
-}
-
-.brand img {
-  height: 100px;
-  max-width: 150px;
-  width: auto;
-  object-fit: contain;
-  display: block;
-}
-button {
-  transition: background .2s ease, transform .2s ease;
-}
-
-button:hover {
-  filter: brightness(1.12);
-}
-
-button:active {
-  transform: scale(.98);
-}
-.site-footer {
-  margin-top: 60px;
-  padding: 28px 20px;
-  background: #143b35;
-  color: #ffffff;
-  text-align: center;
-}
-
-.footer-content strong {
-  font-family: Georgia, serif;
-  font-size: 18px;
-  letter-spacing: 0.3px;
-}
-
-.footer-content p {
-  margin: 8px 0;
-  color: #c7e3d4;
-  font-size: 13px;
-}
-
-.footer-content span {
-  color: #a9c6b8;
-  font-size: 12px;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faculty Check-In Directory · Teacher Tracker</title>
+  <style>
+    :root {
+      --bg: #071912; --surface: #0e291e; --input: #081e15; --border: #1b4d38;
+      --green: #10b981; --green-soft: rgba(16, 185, 129, 0.14);
+      --text: #ecfdf5; --muted: #94b8a8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.95rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand img { height: 36px; border-radius: 6px; }
+    .brand-badge { background: var(--green-soft); color: var(--green); border: 1px solid var(--border); padding: 0.25rem 0.6rem; border-radius: 6px; font-weight: 700; font-size: 0.8rem; }
+    .nav-actions { display: flex; gap: 0.75rem; align-items: center; }
+    .btn { background: var(--input); color: var(--text); border: 1px solid var(--border); padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--green); color: #042115; border-color: var(--green); }
+    main { max-width: 1050px; width: 100%; margin: 1.75rem auto; padding: 0 1rem; flex: 1; }
+    .hero { margin-bottom: 1.25rem; }
+    .hero h1 { font-size: 1.75rem; color: #fff; margin-bottom: 0.25rem; }
+    .hero p { color: var(--muted); font-size: 0.95rem; }
+    .live-feed { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--green); border-radius: 10px; padding: 0.9rem 1.1rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.92rem; }
+    .live-dot { display: inline-block; width: 9px; height: 9px; background: var(--green); border-radius: 50%; margin-right: 7px; box-shadow: 0 0 8px var(--green); }
+    .live-feed strong { color: var(--green); }
+    .feed-time { font-size: 0.8rem; color: var(--muted); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.15rem; }
+    .stat-card span { font-size: 0.82rem; color: var(--muted); display: block; margin-bottom: 0.25rem; }
+    .stat-card strong { font-size: 1.5rem; }
+    .controls-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.15rem; margin-bottom: 1.25rem; }
+    .controls-panel h2 { font-size: 1.05rem; margin-bottom: 0.85rem; color: #fff; }
+    .controls { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 720px) { .controls { grid-template-columns: 1fr; } }
+    input, select { width: 100%; background: var(--input); color: var(--text); border: 1px solid var(--border); padding: 0.6rem 0.85rem; border-radius: 8px; font-size: 0.9rem; }
+    .filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .tab { padding: 0.42rem 0.95rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; cursor: pointer; }
+    .tab.active { background: var(--green); color: #042115; border-color: var(--green); font-weight: 700; }
+    .faculty-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1rem; margin-bottom: 2.25rem; }
+    .faculty-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .prof-name { font-weight: 700; font-size: 1.05rem; color: #fff; }
+    .prof-dept { font-size: 0.8rem; color: var(--muted); }
+    .badge { padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+    .badge-office { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .badge-class { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .badge-left { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .location-box { background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.85rem; font-size: 0.88rem; }
+    .location-box div { margin-bottom: 0.25rem; }
+    .location-box strong { color: var(--muted); }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 0.8rem; font-size: 0.8rem; color: var(--muted); gap: 0.5rem; }
+    .admin-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.3rem; }
+    .admin-panel h2 { font-size: 1.1rem; color: #fff; margin-bottom: 1rem; }
+    .admin-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.15rem; }
+    .admin-bar input { max-width: 220px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; }
+    .admin-box { background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 0.95rem; }
+    .admin-box h3 { font-size: 0.95rem; color: var(--green); margin-bottom: 0.25rem; }
+    .admin-box p { font-size: 0.82rem; color: var(--muted); }
+    footer { border-top: 1px solid var(--border); background: var(--surface); text-align: center; padding: 1.5rem 1rem; font-size: 0.84rem; color: var(--muted); margin-top: 2.5rem; }
+    footer strong { color: var(--text); display: block; margin-bottom: 0.2rem; }
+    [hidden] { display: none !important; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .admin-item { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); display: grid; gap: 0.45rem; }
+    .admin-item-meta { font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+    .admin-item-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+    .empty-state { grid-column: 1 / -1; color: var(--muted); }
+  </style>
 </head>
 <body>
-<div class="top">
-  <nav class="wrap" aria-label="App navigation">
-    <a href="/" class="brand" aria-label="Teacher Tracker Home">
-    <img src="/assets/teacherTracker.png" alt="Teacher Tracker">
-</a>
-    <button id="switch" type="button">Admin</button>
-  </nav>
-  <header class="intro wrap">
-    <p class="college">University of Northern Philippines · CCIT</p>
-    <h1>Faculty Check-In Directory</h1>
-    <p>Find the room and time of a faculty member’s latest NFC check-in. Their current location may have changed.</p>
-  </header>
-</div>
-<main class="wrap">
-  <section id="directory" aria-labelledby="directory-title">
-    <h2 id="directory-title" tabindex="-1">Find a faculty member</h2>
-    <div class="toolbar">
-      <label class="search">Search by name <input id="q" type="search" placeholder="Enter a faculty name"></label>
-      <label>Last seen room <select id="room"><option value="">All rooms</option></select></label>
-      <label>Sort by <select id="sort"><option value="name">Name</option><option value="recent">Latest check-in</option></select></label>
-    </div>
-    <p id="count" class="status" role="status"></p>
-    <p id="connection" class="status" role="status">Connecting to the directory…</p>
-    <div id="grid"></div>
-  </section>
-  <section id="admin" hidden aria-labelledby="admin-title">
-    <h2 id="admin-title" tabindex="-1">Directory administration</h2>
-    <form id="login" class="field-row">
-      <label>Admin key <input id="key" type="password" required></label>
-      <button>Unlock</button>
-    </form>
-    <p id="feedback" role="status"></p>
-    <div id="manage" hidden>
-      <div class="actions">
-        <button id="refresh" class="secondary">Refresh admin data</button>
-        <button id="lock" class="secondary">Lock</button>
+
+  <header>
+    <div class="brand">
+      <img src="./assets/teacherTracker.png" alt="Teacher Tracker" />
+      <span class="brand-badge">UNP · CCIT</span>
+      <div>
+        <div style="font-weight: 700; font-size: 1.05rem; color: #fff;">Faculty Check-In Directory</div>
+        <div style="font-size: 0.78rem; color: var(--muted);">NFC-Based Faculty Locator &amp; Room Status</div>
       </div>
-      <h3>Unassigned tags</h3><div id="unassigned"></div>
-      <h3>Registered faculty</h3><div id="teachers"></div>
-      <h3>Reader locations</h3><div id="readers"></div>
     </div>
-  </section>
-</main>
-<footer class="site-footer">
-  <div class="footer-content">
+    <div class="nav-actions">
+      <a href="#admin" class="btn btn-primary">Admin</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Faculty Check-In Directory</h1>
+      <p>Find the room and time of a faculty member's latest NFC check-in. Their current location may have changed.</p>
+    </div>
+
+    <section class="live-feed" id="latest-tap-banner">
+      <div id="latest-tap-text"><span class="live-dot"></span><strong>Latest Tap:</strong> Connecting to the directory…</div>
+      <span class="feed-time" id="latest-tap-time">Auto-refreshing</span>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card"><span>Available in Office</span><strong style="color: #34d399;" id="count-office">0 Faculty</strong></div>
+      <div class="stat-card"><span>Currently in Class</span><strong style="color: #fbbf24;" id="count-class">0 Faculty</strong></div>
+    </section>
+
+    <section class="controls-panel">
+      <h2>Find a faculty member</h2>
+      <div class="controls">
+        <input type="search" id="search-input" placeholder="Search by name or last seen room..." />
+        <select id="room-filter"><option value="all">All rooms</option></select>
+        <select id="sort-select">
+          <option value="latest">Sort: Latest check-in</option>
+          <option value="office">Sort: Available in Office First</option>
+          <option value="name">Sort: Name (A–Z)</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="filter-tabs" id="status-tabs">
+      <button type="button" class="tab active" data-status="all">All Faculty (0)</button>
+      <button type="button" class="tab" data-status="office">🟢 In Faculty Office (0)</button>
+      <button type="button" class="tab" data-status="class">🟡 Teaching in Room (0)</button>
+    </div>
+
+    <section class="faculty-grid" id="faculty-grid">
+      <p class="empty-state">Connecting to the directory…</p>
+    </section>
+
+    <section class="admin-panel" id="admin">
+      <h2>Directory Administration</h2>
+      <form class="admin-bar" id="admin-login-form">
+        <input type="password" id="admin-key-input" placeholder="Enter admin key..." required />
+        <button type="submit" class="btn btn-primary" id="admin-unlock-btn">Unlock</button>
+        <button type="button" class="btn" id="admin-refresh-btn" hidden>Refresh</button>
+        <button type="button" class="btn" id="admin-lock-btn" hidden>Lock</button>
+      </form>
+      <p id="admin-feedback" role="status" style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.9rem;"></p>
+      <div class="admin-grid" id="admin-manage" hidden>
+        <div class="admin-box">
+          <h3>Unassigned Tags</h3>
+          <p>Tap a new tag on a reader, then refresh to assign it.</p>
+          <div id="admin-unassigned"></div>
+        </div>
+        <div class="admin-box">
+          <h3>Registered Faculty</h3>
+          <p>Rename, hide/show, or remove registered faculty.</p>
+          <div id="admin-teachers"></div>
+        </div>
+        <div class="admin-box">
+          <h3>Reader Locations</h3>
+          <p>Set each reader's room label and office/class category.</p>
+          <div id="admin-readers"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
     <strong>Teacher Tracker</strong>
-    <p>University of Northern Philippines · College of Computing and Information Technology</p>
-    <span>NFC-Based Faculty Check-In System</span>
-  </div>
-</footer>
-<script>
-const $ = selector => document.querySelector(selector);
-function element(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-function updateText(node, text) {
-  if (node.textContent !== text) node.textContent = text;
-}
+    University of Northern Philippines · College of Computing and Information Technology · NFC-Based Faculty Check-In System
+  </footer>
 
-const stamp = new Intl.DateTimeFormat("en-PH", {
-  dateStyle: "medium", timeStyle: "medium", timeZone: "Asia/Manila"
-});
-const nameOrder = new Intl.Collator("en-PH", { sensitivity: "base" });
-let data;
-let loading = false;
-let displayed = "";
+  <script>
+    const $ = selector => document.querySelector(selector);
+    function el(tag, props = {}, ...children) {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...children);
+      return node;
+    }
 
-function ageLabel(seconds) {
-  if (seconds < 60) return "Just now";
-  if (seconds < 3600) return Math.floor(seconds / 60) + " min ago";
-  if (seconds < 86400) return Math.floor(seconds / 3600) + " hr ago";
-  const days = Math.floor(seconds / 86400);
-  return days + (days === 1 ? " day ago" : " days ago");
-}
-function card(teacher) {
-  const time = teacher.ts
-    ? element("time", { dateTime: new Date(teacher.ts * 1000).toISOString() },
-        stamp.format(teacher.ts * 1000) + " PHT · " + ageLabel(data.now - teacher.ts))
-    : "Awaiting first check-in";
-  return element("article", { className:"card" },
-    element("h3", {}, teacher.name),
-    element("dl", {},
-      element("dt", {}, "Last seen room"),
-      element("dd", { className:"place" }, teacher.location || "—"),
-      element("dt", {}, "Check-in time"),
-      element("dd", {}, time)));
-}
-function renderDirectory() {
-  if (!data) return;
-  const room = $("#room").value;
-  const names = [...new Set(data.teachers.map(t => t.location).filter(Boolean))].sort(nameOrder.compare);
-  const currentRooms = Array.from($("#room").options).slice(1).map(option => option.value);
-  if (JSON.stringify(names) !== JSON.stringify(currentRooms)) {
-    $("#room").replaceChildren(new Option("All rooms", ""), ...names.map(name => new Option(name, name)));
-    $("#room").value = names.includes(room) ? room : "";
-  }
-  const query = $("#q").value.trim().toLocaleLowerCase();
-  const selected = $("#room").value;
-  const recent = $("#sort").value === "recent";
-  const matches = data.teachers.filter(t =>
-    t.name.toLocaleLowerCase().includes(query) && (!selected || selected === t.location));
-  matches.sort((a, b) => (recent ? (b.ts ?? 0) - (a.ts ?? 0) : 0) || nameOrder.compare(a.name, b.name));
-  updateText($("#count"), matches.length + " of " + data.teachers.length + " faculty shown");
-  const empty = data.teachers.length ? "No faculty match the selected filters." : "No faculty are listed yet.";
-  const signature = JSON.stringify([empty, matches.map(t => [t.name, t.location, t.ts, t.ts && ageLabel(data.now - t.ts)])]);
-  if (signature !== displayed) {
-    displayed = signature;
-    $("#grid").replaceChildren(...(matches.length ? matches.map(card) : [element("p", { className:"empty" }, empty)]));
-  }
-}
-async function loadDirectory() {
-  if (loading) return;
-  loading = true;
-  try {
-    const response = await fetch("/api/teachers", { signal:AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error();
-    data = await response.json();
-    renderDirectory();
-    updateText($("#connection"), "Check-ins refresh automatically.");
-  } catch {
-    updateText($("#connection"), data ? "Connection lost. Showing the last loaded check-ins." : "Directory unavailable. Retrying…");
-  } finally {
-    loading = false;
-  }
-}
-$("#q").addEventListener("input", renderDirectory);
-$("#room").addEventListener("change", renderDirectory);
-$("#sort").addEventListener("change", renderDirectory);
-loadDirectory();
-setInterval(loadDirectory, 3000);
+    const stamp = new Intl.DateTimeFormat("en-PH", {
+      dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila"
+    });
+    const nameOrder = new Intl.Collator("en-PH", { sensitivity: "base" });
 
-let adminKey = "";
-let busy = false;
-function resetAdmin() {
-  adminKey = "";
-  $("#key").value = "";
-  $("#login").hidden = false;
-  $("#manage").hidden = true;
-  $("#feedback").textContent = "";
-  for (const id of ["unassigned", "teachers", "readers"]) $("#" + id).replaceChildren();
-}
-$("#switch").onclick = () => {
-  const open = $("#admin").hidden;
-  $("#admin").hidden = !open;
-  $("#directory").hidden = open;
-  $("#switch").textContent = open ? "Directory" : "Admin";
-  if (!open) resetAdmin();
-  $(open ? "#admin-title" : "#directory-title").focus();
-};
-async function api(path, body) {
-  const response = await fetch(path, {
-    method: body ? "POST" : "GET",
-    headers: { "X-Admin-Key":adminKey, "Content-Type":"application/json" },
-    body: body && JSON.stringify(body),
-    signal:AbortSignal.timeout(5000)
-  });
-  if (response.status === 401) {
-    resetAdmin();
-    throw new Error("Enter a valid admin key.");
-  }
-  if (!response.ok) throw new Error("The server could not complete the request (" + response.status + ").");
-  return response.json();
-}
-async function runAdmin(work) {
-  if (busy) return;
-  busy = true;
-  $("#switch").disabled = true;
-  const controls = [...$("#admin").querySelectorAll("button")];
-  controls.forEach(button => button.disabled = true);
-  try {
-    await work();
-  } catch (error) {
-    if (!adminKey) $("#key").focus();
-    $("#feedback").textContent = error.message || "Request failed. Please try again.";
-  } finally {
-    busy = false;
-    $("#switch").disabled = false;
-    controls.forEach(button => button.disabled = false);
-  }
-}
-function adminButton(text, onclick, className = "secondary") {
-  return element("button", { type:"button", className, onclick }, text);
-}
-async function save(path, body, message, target) {
-  await runAdmin(async () => {
-    await api(path, body);
+    let data = null;
+    let loading = false;
+    let activeStatus = "all";
+    let displayed = "";
+
+    function ageLabel(seconds) {
+      if (seconds < 60) return "Just now";
+      if (seconds < 3600) return Math.floor(seconds / 60) + " min ago";
+      if (seconds < 86400) return Math.floor(seconds / 3600) + " hr ago";
+      const days = Math.floor(seconds / 86400);
+      return days + (days === 1 ? " day ago" : " days ago");
+    }
+
+    function statusOf(teacher) {
+      if (!teacher.ts) return "none";
+      return teacher.category === "office" ? "office" : "class";
+    }
+
+    function renderLatestBanner(teachers, now) {
+      const latest = teachers.reduce((best, t) => (!t.ts ? best : !best || t.ts > best.ts ? t : best), null);
+      const textEl = $("#latest-tap-text");
+      const timeEl = $("#latest-tap-time");
+      if (!latest) {
+        textEl.replaceChildren(
+          el("span", { className: "live-dot" }),
+          el("strong", {}, "Latest Tap: "),
+          "Waiting for the first NFC check-in..."
+        );
+        timeEl.textContent = "Auto-refreshing";
+        return;
+      }
+      const statusText = statusOf(latest) === "office" ? "Available in office" : "Teaching in room";
+      textEl.replaceChildren(
+        el("span", { className: "live-dot" }),
+        el("strong", {}, "Latest Tap: "),
+        latest.name + " timed in at ",
+        el("strong", {}, latest.location || "Unknown room"),
+        ` (${statusText})`
+      );
+      timeEl.textContent = `${ageLabel(Math.max(0, now - latest.ts))} · ${latest.reader || "NFC Reader"}`;
+    }
+
+    function facultyCard(teacher) {
+      const status = statusOf(teacher);
+      const badgeClass = status === "office" ? "badge-office" : status === "class" ? "badge-class" : "badge-left";
+      const badgeLabel = status === "office" ? "● In Office" : status === "class" ? "● In Class" : "● Not Checked In";
+      const deptLabel = status === "office" ? "Faculty Office" : status === "class" ? "Classroom / Lab" : "Awaiting check-in";
+      const statusDetail = status === "office"
+        ? "Timed in at office"
+        : status === "class"
+          ? "Teaching in room"
+          : "Awaiting first check-in";
+
+      const timeNode = teacher.ts
+        ? el("time", { dateTime: new Date(teacher.ts * 1000).toISOString() },
+            stamp.format(teacher.ts * 1000) + " · " + ageLabel(Math.max(0, data.now - teacher.ts)))
+        : "No check-in yet";
+
+      return el("article", { className: "faculty-card" },
+        el("div", { className: "card-top" },
+          el("div", {},
+            el("div", { className: "prof-name" }, teacher.name),
+            el("div", { className: "prof-dept" }, deptLabel)
+          ),
+          el("span", { className: "badge " + badgeClass }, badgeLabel)
+        ),
+        el("div", { className: "location-box" },
+          el("div", {}, el("strong", {}, "Location: "), teacher.location || "—"),
+          el("div", {}, el("strong", {}, "Status: "), statusDetail)
+        ),
+        el("div", { className: "card-footer" },
+          el("span", {}, timeNode)
+        )
+      );
+    }
+
+    function renderDirectory() {
+      if (!data) return;
+      const teachers = data.teachers;
+
+      let officeCount = 0;
+      let classCount = 0;
+      for (const t of teachers) {
+        const s = statusOf(t);
+        if (s === "office") officeCount++;
+        else if (s === "class") classCount++;
+      }
+
+      $("#count-office").textContent = `${officeCount} Faculty`;
+      $("#count-class").textContent = `${classCount} Faculty`;
+
+      const tabs = $("#status-tabs").querySelectorAll(".tab");
+      for (const tab of tabs) {
+        const st = tab.dataset.status;
+        if (st === "all") tab.textContent = `All Faculty (${teachers.length})`;
+        else if (st === "office") tab.textContent = `🟢 In Faculty Office (${officeCount})`;
+        else if (st === "class") tab.textContent = `🟡 Teaching in Room (${classCount})`;
+        tab.classList.toggle("active", st === activeStatus);
+      }
+
+      const roomSelect = $("#room-filter");
+      const currentRoom = roomSelect.value;
+      const rooms = [...new Set(teachers.map(t => t.location).filter(Boolean))].sort(nameOrder.compare);
+      const existingRooms = Array.from(roomSelect.options).slice(1).map(o => o.value);
+      if (JSON.stringify(rooms) !== JSON.stringify(existingRooms)) {
+        roomSelect.replaceChildren(new Option("All rooms", "all"), ...rooms.map(r => new Option(r, r)));
+        roomSelect.value = rooms.includes(currentRoom) ? currentRoom : "all";
+      }
+
+      const query = $("#search-input").value.trim().toLocaleLowerCase();
+      const selectedRoom = roomSelect.value;
+      const sortMode = $("#sort-select").value;
+
+      const matches = teachers.filter(t => {
+        if (activeStatus !== "all" && statusOf(t) !== activeStatus) return false;
+        if (selectedRoom !== "all" && t.location !== selectedRoom) return false;
+        if (query) {
+          const hayName = t.name.toLocaleLowerCase();
+          const hayLoc = (t.location || "").toLocaleLowerCase();
+          if (!hayName.includes(query) && !hayLoc.includes(query)) return false;
+        }
+        return true;
+      });
+
+      const statusRank = { office: 0, class: 1, none: 2 };
+      matches.sort((a, b) => {
+        if (sortMode === "latest") {
+          return (b.ts ?? 0) - (a.ts ?? 0) || nameOrder.compare(a.name, b.name);
+        }
+        if (sortMode === "office") {
+          return (statusRank[statusOf(a)] - statusRank[statusOf(b)])
+            || ((b.ts ?? 0) - (a.ts ?? 0))
+            || nameOrder.compare(a.name, b.name);
+        }
+        return nameOrder.compare(a.name, b.name);
+      });
+
+      const emptyMsg = teachers.length ? "No faculty match the selected filters." : "No faculty are listed yet.";
+      const signature = JSON.stringify([
+        emptyMsg,
+        matches.map(t => [t.name, t.location, t.category, t.ts, t.ts && ageLabel(Math.max(0, data.now - t.ts))])
+      ]);
+      if (signature !== displayed) {
+        displayed = signature;
+        $("#faculty-grid").replaceChildren(
+          ...(matches.length ? matches.map(facultyCard) : [el("div", { className: "faculty-card empty-state" }, emptyMsg)])
+        );
+      }
+    }
+
+    async function loadDirectory() {
+      if (loading) return;
+      loading = true;
+      try {
+        const res = await fetch("/api/teachers", { signal: AbortSignal.timeout(5000) });
+        if (!res.ok) throw new Error();
+        data = await res.json();
+        renderLatestBanner(data.teachers, data.now);
+        renderDirectory();
+      } catch {
+        $("#latest-tap-time").textContent = data
+          ? "Connection lost · Showing last data"
+          : "Directory unavailable · Retrying…";
+      } finally {
+        loading = false;
+      }
+    }
+
+    $("#search-input").addEventListener("input", renderDirectory);
+    $("#room-filter").addEventListener("change", renderDirectory);
+    $("#sort-select").addEventListener("change", renderDirectory);
+    $("#status-tabs").addEventListener("click", event => {
+      const btn = event.target.closest(".tab");
+      if (!btn) return;
+      activeStatus = btn.dataset.status;
+      renderDirectory();
+    });
+
     loadDirectory();
-    $("#feedback").textContent = message;
-    try {
-      await loadAdmin();
-      (document.getElementById(target) || $("#refresh")).focus();
-    } catch (error) {
-      throw new Error(message + " Refresh failed. " + error.message);
+    setInterval(loadDirectory, 3000);
+
+    // Admin Panel
+    let adminKey = "";
+    let busy = false;
+
+    function resetAdmin() {
+      adminKey = "";
+      $("#admin-key-input").value = "";
+      $("#admin-key-input").hidden = false;
+      $("#admin-unlock-btn").hidden = false;
+      $("#admin-refresh-btn").hidden = true;
+      $("#admin-lock-btn").hidden = true;
+      $("#admin-manage").hidden = true;
+      $("#admin-feedback").textContent = "";
+      for (const id of ["admin-unassigned", "admin-teachers", "admin-readers"]) {
+        $("#" + id).replaceChildren();
+      }
     }
-  });
-}
-function editor({ id, title, detail, label, value = "", maxLength, submit, onSave, actions = [] }) {
-  const input = element("input", { id, value, required:true, maxLength });
-  const form = element("form", { className:"field-row", onsubmit:event => {
-    event.preventDefault();
-    const text = input.value.trim();
-    if (text) onSave(text);
-    else {
-      $("#feedback").textContent = "Enter " + label.toLowerCase() + " before saving.";
-      input.focus();
+
+    async function api(path, body) {
+      const res = await fetch(path, {
+        method: body ? "POST" : "GET",
+        headers: { "X-Admin-Key": adminKey, "Content-Type": "application/json" },
+        body: body && JSON.stringify(body),
+        signal: AbortSignal.timeout(5000)
+      });
+      if (res.status === 401) {
+        resetAdmin();
+        throw new Error("Enter a valid admin key.");
+      }
+      if (!res.ok) throw new Error(`Server error (${res.status}).`);
+      return res.json();
     }
-  } }, element("label", {}, label, input), element("button", {}, submit), ...actions);
-  return element("div", { className:"panel" },
-    element("p", {}, element("strong", {}, title), " · ", detail), form);
-}
-function rows(id, entries, empty, make) {
-  $("#" + id).replaceChildren(...(entries.length ? entries.map(make) : [element("p", { className:"empty" }, empty)]));
-}
-async function loadAdmin() {
-  const info = await api("/api/admin");
-  rows("unassigned", info.unassigned, "Tap a new tag on a reader, then refresh admin data.", tag =>
-    editor({ id:"tag-" + tag.uid, title:tag.uid, detail:tag.location + " · " + stamp.format(tag.ts * 1000) + " PHT",
-      label:"Faculty name", maxLength:60, submit:"Assign",
-      onSave:name => save("/api/admin/teacher", { uid:tag.uid, name }, "Tag assigned to " + name + ".", "faculty-" + tag.uid) }));
-  rows("teachers", info.teachers, "No faculty have been registered.", teacher => {
-    const uid = teacher.uid;
-    const id = "faculty-" + uid;
-    const visible = Boolean(teacher.visible);
-    return editor({ id, title:teacher.name, detail:(visible ? "Visible" : "Hidden") + " · " + uid,
-      label:"Faculty name", value:teacher.name, maxLength:60, submit:"Save name",
-      onSave:name => save("/api/admin/teacher", { uid, name }, "Faculty name saved.", id),
-      actions:[
-        adminButton(visible ? "Hide" : "Show", () =>
-          save("/api/admin/visibility", { uid, visible:!visible }, visible ? "Entry hidden." : "Entry visible.", id)),
-        adminButton("Remove", () => {
-          if (confirm("Remove " + teacher.name + " from the directory and release the tag for reassignment?")) {
-            save("/api/admin/teacher", { uid, name:"" }, "Faculty entry removed.", "tag-" + uid);
+
+    async function runAdmin(work) {
+      if (busy) return;
+      busy = true;
+      const buttons = [...$("#admin").querySelectorAll("button")];
+      buttons.forEach(b => { b.disabled = true; });
+      try {
+        await work();
+      } catch (err) {
+        if (!adminKey) $("#admin-key-input").focus();
+        $("#admin-feedback").textContent = err.message || "Request failed. Please try again.";
+      } finally {
+        busy = false;
+        buttons.forEach(b => { b.disabled = false; });
+      }
+    }
+
+    async function saveAdmin(path, body, message) {
+      await runAdmin(async () => {
+        await api(path, body);
+        loadDirectory();
+        $("#admin-feedback").textContent = message;
+        await loadAdmin();
+      });
+    }
+
+    function renderRows(id, items, emptyText, makeRow) {
+      $("#" + id).replaceChildren(
+        ...(items.length ? items.map(makeRow) : [el("p", { className: "admin-item-meta", style: "margin-top:0.65rem;" }, emptyText)])
+      );
+    }
+
+    async function loadAdmin() {
+      const info = await api("/api/admin");
+
+      renderRows("admin-unassigned", info.unassigned, "No unassigned tags yet.", tag => {
+        const input = el("input", { type: "text", placeholder: "Faculty name", maxLength: 60, required: true });
+        return el("form", {
+          className: "admin-item",
+          onsubmit: e => {
+            e.preventDefault();
+            const name = input.value.trim();
+            if (name) saveAdmin("/api/admin/teacher", { uid: tag.uid, name }, `Tag assigned to ${name}.`);
           }
-        }, "secondary danger")
-      ] });
-  });
-  rows("readers", info.readers, "No reader has submitted a check-in yet.", reader =>
-    editor({ id:"reader-" + reader.id, title:reader.id, detail:"Reader ID",
-      label:"Room label", value:reader.location, maxLength:40, submit:"Save room",
-      onSave:location => save("/api/admin/reader", { id:reader.id, location }, "Reader location saved.", "reader-" + reader.id) }));
-}
-$("#login").onsubmit = event => {
-  event.preventDefault();
-  runAdmin(async () => {
-    adminKey = $("#key").value;
-    await loadAdmin();
-    $("#key").value = "";
-    $("#login").hidden = true;
-    $("#manage").hidden = false;
-    $("#feedback").textContent = "Admin unlocked.";
-    $("#admin-title").focus();
-  });
-};
-$("#refresh").onclick = () => runAdmin(async () => {
-  await loadAdmin();
-  $("#feedback").textContent = "Admin data refreshed.";
-});
-$("#lock").onclick = () => {
-  resetAdmin();
-  $("#key").focus();
-};
-</script>
+        },
+          el("div", { className: "admin-item-meta" }, `${tag.uid} · ${tag.location} · ${stamp.format(tag.ts * 1000)}`),
+          el("div", { className: "admin-item-actions" },
+            input,
+            el("button", { type: "submit", className: "btn btn-primary" }, "Assign")
+          )
+        );
+      });
+
+      renderRows("admin-teachers", info.teachers, "No faculty registered.", teacher => {
+        const visible = Boolean(teacher.visible);
+        const input = el("input", { type: "text", value: teacher.name, maxLength: 60, required: true });
+        return el("form", {
+          className: "admin-item",
+          onsubmit: e => {
+            e.preventDefault();
+            const name = input.value.trim();
+            if (name) saveAdmin("/api/admin/teacher", { uid: teacher.uid, name }, "Faculty name saved.");
+          }
+        },
+          el("div", { className: "admin-item-meta" }, `${visible ? "Visible" : "Hidden"} · ${teacher.uid}`),
+          input,
+          el("div", { className: "admin-item-actions" },
+            el("button", { type: "submit", className: "btn btn-primary" }, "Save"),
+            el("button", {
+              type: "button",
+              className: "btn",
+              onclick: () => saveAdmin("/api/admin/visibility", { uid: teacher.uid, visible: !visible }, visible ? "Entry hidden." : "Entry visible.")
+            }, visible ? "Hide" : "Show"),
+            el("button", {
+              type: "button",
+              className: "btn",
+              onclick: () => {
+                if (confirm(`Remove ${teacher.name} and release tag ${teacher.uid}?`)) {
+                  saveAdmin("/api/admin/teacher", { uid: teacher.uid, name: "" }, "Faculty entry removed.");
+                }
+              }
+            }, "Remove")
+          )
+        );
+      });
+
+      renderRows("admin-readers", info.readers, "No reader has checked in yet.", reader => {
+        const locInput = el("input", { type: "text", value: reader.location, maxLength: 40, required: true });
+        const catSelect = el("select", {},
+          new Option("Faculty Office", "office"),
+          new Option("Class / Room", "class")
+        );
+        catSelect.value = reader.category === "office" ? "office" : "class";
+        return el("form", {
+          className: "admin-item",
+          onsubmit: e => {
+            e.preventDefault();
+            const location = locInput.value.trim();
+            if (location) {
+              saveAdmin("/api/admin/reader", { id: reader.id, location, category: catSelect.value }, `Reader ${reader.id} saved.`);
+            }
+          }
+        },
+          el("div", { className: "admin-item-meta" }, `Reader ID: ${reader.id}`),
+          locInput,
+          el("div", { className: "admin-item-actions" },
+            catSelect,
+            el("button", { type: "submit", className: "btn btn-primary" }, "Save")
+          )
+        );
+      });
+    }
+
+    $("#admin-login-form").addEventListener("submit", event => {
+      event.preventDefault();
+      runAdmin(async () => {
+        adminKey = $("#admin-key-input").value;
+        await loadAdmin();
+        $("#admin-key-input").value = "";
+        $("#admin-key-input").hidden = true;
+        $("#admin-unlock-btn").hidden = true;
+        $("#admin-refresh-btn").hidden = false;
+        $("#admin-lock-btn").hidden = false;
+        $("#admin-manage").hidden = false;
+        $("#admin-feedback").textContent = "Admin unlocked.";
+      });
+    });
+
+    $("#admin-refresh-btn").addEventListener("click", () => runAdmin(async () => {
+      await loadAdmin();
+      $("#admin-feedback").textContent = "Admin data refreshed.";
+    }));
+
+    $("#admin-lock-btn").addEventListener("click", () => {
+      resetAdmin();
+      $("#admin-key-input").focus();
+    });
+  </script>
 </body>
 </html>

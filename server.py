@@ -10,6 +10,7 @@ READER_KEY = os.environ.get("READER_KEY", "reader-demo-key")  # must match the E
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "admin-demo-key")
 UID = re.compile(r"[0-9A-F]{8,20}")      # 4/7/10-byte NFC UID as hex
 RID = re.compile(r"[A-Za-z0-9_-]{1,32}")  # reader id
+CATEGORIES = ("office", "class")
 
 
 def run(sql, *args):
@@ -27,7 +28,9 @@ def init():
         uid text primary key, name text not null, visible integer not null default 1)""")
     if not any(column["name"] == "visible" for column in run("pragma table_info(teachers)")):
         run("alter table teachers add column visible integer not null default 1")
-    run("create table if not exists readers(id text primary key, location text not null)")
+    run("create table if not exists readers(id text primary key, location text not null, category text not null default 'class')")
+    if not any(column["name"] == "category" for column in run("pragma table_info(readers)")):
+        run("alter table readers add column category text not null default 'class'")
     # one row per tag = last sighting only. shortcut: no scan history, add a scans table if the thesis needs "usual places"
     run("create table if not exists sightings(uid text primary key, reader text not null, ts integer not null)")
 
@@ -73,7 +76,7 @@ class H(BaseHTTPRequestHandler):
                 self.reply(200, f.read(), "text/html; charset=utf-8")
 
         elif path == "/api/teachers":  # public: names + places only, never tag ids
-            rows = run("""select t.name, r.location, s.ts from teachers t
+            rows = run("""select t.name, r.location, r.category, s.reader, s.ts from teachers t
                           left join sightings s on s.uid = t.uid
                           left join readers r on r.id = s.reader
                           where t.visible = 1 order by t.name collate nocase""")
@@ -86,7 +89,7 @@ class H(BaseHTTPRequestHandler):
                 "unassigned": run("""select s.uid, r.location, s.ts from sightings s
                                      join readers r on r.id = s.reader
                                      where s.uid not in (select uid from teachers) order by s.ts desc"""),
-                "readers": run("select id, location from readers order by id"),
+                "readers": run("select id, location, category from readers order by id"),
                 "teachers": run("select uid, name, visible from teachers order by name collate nocase"),
             })
 
@@ -146,7 +149,13 @@ class H(BaseHTTPRequestHandler):
                 rid, loc = str(d.get("id", "")), str(d.get("location", "")).strip()[:40]
                 if not RID.fullmatch(rid) or not loc:
                     return self.reply(400, {"error": "bad input"})
-                run("update readers set location = ? where id = ?", loc, rid)
+                if "category" in d:
+                    cat = str(d.get("category", "")).strip().lower()
+                    if cat not in CATEGORIES:
+                        return self.reply(400, {"error": "bad input"})
+                    run("update readers set location = ?, category = ? where id = ?", loc, cat, rid)
+                else:
+                    run("update readers set location = ? where id = ?", loc, rid)
             self.reply(200, {"ok": True})
         else:
             self.reply(404, {"error": "not found"})
