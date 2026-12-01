@@ -29,7 +29,7 @@ pio run -e si512_tag_test -t upload --upload-port COM4
 pio device monitor -p COM4 -b 115200
 ```
 
-Specify the environment explicitly. The project's default `esp32dev` environment builds the PN532 I²C firmware. Close an existing monitor with **Ctrl+C** before uploading. Once the monitor is open, press and release the ESP32 button labeled **EN** to repeat the startup check.
+Specify the environment explicitly when running the standalone tag test; `si512_tracker` is the default environment. Close an existing monitor with **Ctrl+C** before uploading. Once the monitor is open, press and release the ESP32 button labeled **EN** to repeat the startup check.
 
 ## Verify a card tap
 

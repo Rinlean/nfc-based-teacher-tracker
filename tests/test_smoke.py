@@ -48,6 +48,10 @@ try:
     admin("/api/admin/reader", {"id": "CC101", "location": "Room CC101"})
     assert call("/api/teachers")[1]["teachers"][0]["location"] == "Room CC101"
 
+    assert scan("04AABBCC", reader="CCIT_OFFICE")[1]["location"] == "CCIT_OFFICE"
+    assert call("/api/teachers")[1]["teachers"][0]["location"] == "CCIT_OFFICE"
+    assert len(admin("/api/admin")[1]["readers"]) == 2
+
     admin("/api/admin/teacher", {"uid": "04AABBCC", "name": ""})       # empty name removes
     assert call("/api/teachers")[1]["teachers"] == []
     print("all good")
