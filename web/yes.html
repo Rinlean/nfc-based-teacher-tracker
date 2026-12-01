@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faculty Check-In Directory · Teacher Tracker</title>
+  <style>
+    :root {
+      --bg: #071912; --surface: #0e291e; --input: #081e15; --border: #1b4d38;
+      --green: #10b981; --green-soft: rgba(16, 185, 129, 0.14);
+      --text: #ecfdf5; --muted: #94b8a8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.95rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand img { height: 36px; border-radius: 6px; }
+    .brand-badge { background: var(--green-soft); color: var(--green); border: 1px solid var(--border); padding: 0.25rem 0.6rem; border-radius: 6px; font-weight: 700; font-size: 0.8rem; }
+    .nav-actions { display: flex; gap: 0.75rem; align-items: center; }
+    .btn { background: var(--input); color: var(--text); border: 1px solid var(--border); padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--green); color: #042115; border-color: var(--green); }
+    main { max-width: 1050px; width: 100%; margin: 1.75rem auto; padding: 0 1rem; flex: 1; }
+    .hero { margin-bottom: 1.25rem; }
+    .hero h1 { font-size: 1.75rem; color: #fff; margin-bottom: 0.25rem; }
+    .hero p { color: var(--muted); font-size: 0.95rem; }
+    .live-feed { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--green); border-radius: 10px; padding: 0.9rem 1.1rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.92rem; }
+    .live-dot { display: inline-block; width: 9px; height: 9px; background: var(--green); border-radius: 50%; margin-right: 7px; box-shadow: 0 0 8px var(--green); }
+    .live-feed strong { color: var(--green); }
+    .feed-time { font-size: 0.8rem; color: var(--muted); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.15rem; }
+    .stat-card span { font-size: 0.82rem; color: var(--muted); display: block; margin-bottom: 0.25rem; }
+    .stat-card strong { font-size: 1.5rem; }
+    .controls-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.15rem; margin-bottom: 1.25rem; }
+    .controls-panel h2 { font-size: 1.05rem; margin-bottom: 0.85rem; color: #fff; }
+    .controls { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 720px) { .controls { grid-template-columns: 1fr; } }
+    input, select { width: 100%; background: var(--input); color: var(--text); border: 1px solid var(--border); padding: 0.6rem 0.85rem; border-radius: 8px; font-size: 0.9rem; }
+    .filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .tab { padding: 0.42rem 0.95rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; cursor: pointer; }
+    .tab.active { background: var(--green); color: #042115; border-color: var(--green); font-weight: 700; }
+    .faculty-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1rem; margin-bottom: 2.25rem; }
+    .faculty-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .prof-name { font-weight: 700; font-size: 1.05rem; color: #fff; }
+    .prof-dept { font-size: 0.8rem; color: var(--muted); }
+    .badge { padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+    .badge-office { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .badge-class { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .badge-left { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .location-box { background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.85rem; font-size: 0.88rem; }
+    .location-box div { margin-bottom: 0.25rem; }
+    .location-box strong { color: var(--muted); }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 0.8rem; font-size: 0.8rem; color: var(--muted); }
+    .notify-btn { background: var(--green-soft); color: var(--green); border: 1px solid var(--border); padding: 0.38rem 0.75rem; border-radius: 6px; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
+    .admin-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.3rem; }
+    .admin-panel h2 { font-size: 1.1rem; color: #fff; margin-bottom: 1rem; }
+    .admin-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.15rem; }
+    .admin-bar input { max-width: 220px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; }
+    .admin-box { background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 0.95rem; }
+    .admin-box h3 { font-size: 0.95rem; color: var(--green); margin-bottom: 0.25rem; }
+    .admin-box p { font-size: 0.82rem; color: var(--muted); }
+    footer { border-top: 1px solid var(--border); background: var(--surface); text-align: center; padding: 1.5rem 1rem; font-size: 0.84rem; color: var(--muted); margin-top: 2.5rem; }
+    footer strong { color: var(--text); display: block; margin-bottom: 0.2rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <img src="./assets/teacherTracker.png" alt="Teacher Tracker" />
+      <span class="brand-badge">UNP · CCIT</span>
+      <div>
+        <div style="font-weight: 700; font-size: 1.05rem; color: #fff;">Faculty Check-In Directory</div>
+        <div style="font-size: 0.78rem; color: var(--muted);">NFC-Based Faculty Locator &amp; Room Status</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" id="enable-alerts-btn">🔔 Enable Alerts</button>
+      <a href="#admin" class="btn btn-primary">Admin</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Faculty Check-In Directory</h1>
+      <p>Find the room and time of a faculty member's latest NFC check-in. Their current location may have changed.</p>
+    </div>
+
+    <!-- LEADER HOOK 1: Live NFC Tap Notification Banner -->
+    <section class="live-feed" id="latest-tap-banner">
+      <div id="latest-tap-text"><span class="live-dot"></span><strong>Latest Tap:</strong> Prof. Maria Elena Santos timed in at <strong>CCIT Faculty Room 1</strong> (Available in office)</div>
+      <span class="feed-time" id="latest-tap-time">Just now · NFC Reader #04</span>
+    </section>
+
+    <!-- LEADER HOOK 2: Live Status Counters -->
+    <section class="stats-grid">
+      <div class="stat-card"><span>Available in Office</span><strong style="color: #34d399;" id="count-office">4 Faculty</strong></div>
+      <div class="stat-card"><span>Currently in Class</span><strong style="color: #fbbf24;" id="count-class">6 Faculty</strong></div>
+      <div class="stat-card"><span>Recently Timed Out</span><strong style="color: #f87171;" id="count-out">2 Faculty</strong></div>
+    </section>
+
+    <!-- LEADER HOOK 3: Search, Room Filter, and Sort Inputs -->
+    <section class="controls-panel">
+      <h2>Find a faculty member</h2>
+      <div class="controls">
+        <input type="search" id="search-input" placeholder="Search by name or last seen room..." />
+        <select id="room-filter"><option value="all">All rooms</option><option>CCIT Faculty Room</option><option>Computer Lab 1</option><option>Computer Lab 2</option><option>Lecture Room 204</option></select>
+        <select id="sort-select"><option value="latest">Sort: Latest check-in</option><option value="office">Sort: Available in Office First</option><option value="name">Sort: Name (A–Z)</option></select>
+      </div>
+    </section>
+
+    <!-- LEADER HOOK 4: Status Filter Tabs -->
+    <div class="filter-tabs" id="status-tabs">
+      <button class="tab active" data-status="all">All Faculty (12)</button>
+      <button class="tab" data-status="office">🟢 In Faculty Office (4)</button>
+      <button class="tab" data-status="class">🟡 Teaching in Room (6)</button>
+      <button class="tab" data-status="out">🔴 Timed Out / Left (2)</button>
+    </div>
+
+    <!-- LEADER HOOK 5: Faculty Cards Container (JS replaces innerHTML with live NFC records) -->
+    <!-- Card classes: .faculty-card | Badges: .badge-office, .badge-class, .badge-left -->
+    <section class="faculty-grid" id="faculty-grid">
+      <article class="faculty-card">
+        <div class="card-top">
+          <div><div class="prof-name">Prof. Maria Elena Santos</div><div class="prof-dept">IT Department · Capstone Adviser</div></div>
+          <span class="badge badge-office">● In Office</span>
+        </div>
+        <div class="location-box">
+          <div><strong>Location:</strong> CCIT Faculty Room 1</div>
+          <div><strong>Status:</strong> Timed in at office (Open for consultation)</div>
+        </div>
