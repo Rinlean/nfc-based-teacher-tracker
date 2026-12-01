@@ -13,7 +13,7 @@
   nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-block:18px; border-bottom:1px solid #ffffff38; }
   .brand { font-weight:750; }
   nav button { border:1px solid #9fbdb0; background:transparent; }
-  .intro { padding:clamp(36px,7vw,80px) 0; }
+  .intro { padding:clamp(36px,7vw,20px) 0; }
   .college { font-size:.81rem; letter-spacing:.09em; text-transform:uppercase; color:#c7e3d4; margin:0; }
   h1 { font:normal clamp(2.5rem,7vw,5rem)/1.03 Georgia,serif; margin:.2em 0; }
   .intro p:last-child { max-width:570px; margin:16px 0 0; color:#e0ede6; }
@@ -49,12 +49,63 @@
   #feedback { min-height:1.55em; margin:12px 0; color:var(--green); }
   [hidden] { display:none !important; }
   @media(max-width:480px) { .wrap { width:calc(100% - 28px); } .toolbar label { flex-basis:100%; } }
+  .brand {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  max-width: 180px;
+}
+
+.brand img {
+  height: 100px;
+  max-width: 150px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+button {
+  transition: background .2s ease, transform .2s ease;
+}
+
+button:hover {
+  filter: brightness(1.12);
+}
+
+button:active {
+  transform: scale(.98);
+}
+.site-footer {
+  margin-top: 60px;
+  padding: 28px 20px;
+  background: #143b35;
+  color: #ffffff;
+  text-align: center;
+}
+
+.footer-content strong {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  letter-spacing: 0.3px;
+}
+
+.footer-content p {
+  margin: 8px 0;
+  color: #c7e3d4;
+  font-size: 13px;
+}
+
+.footer-content span {
+  color: #a9c6b8;
+  font-size: 12px;
+}
 </style>
 </head>
 <body>
 <div class="top">
   <nav class="wrap" aria-label="App navigation">
-    <span class="brand">Teacher Tracker</span>
+    <a href="/" class="brand" aria-label="Teacher Tracker Home">
+    <img src="/assets/teacherTracker.png" alt="Teacher Tracker">
+</a>
     <button id="switch" type="button">Admin</button>
   </nav>
   <header class="intro wrap">
@@ -93,6 +144,13 @@
     </div>
   </section>
 </main>
+<footer class="site-footer">
+  <div class="footer-content">
+    <strong>Teacher Tracker</strong>
+    <p>University of Northern Philippines · College of Computing and Information Technology</p>
+    <span>NFC-Based Faculty Check-In System</span>
+  </div>
+</footer>
 <script>
 const $ = selector => document.querySelector(selector);
 function element(tag, props = {}, ...children) {

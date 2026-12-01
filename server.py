@@ -1,5 +1,6 @@
+
 """Teacher tracker server. Stdlib only. Run: python server.py  ->  http://<laptop-ip>:8000"""
-import hmac, json, os, re, sqlite3, time
+import hmac, json, os, re, sqlite3, time, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,6 +33,26 @@ def init():
 
 
 class H(BaseHTTPRequestHandler):
+
+    # ADDED: Serve CSS, images, and other static files
+    def serve_static(self, path):
+        allowed_dir = os.path.realpath(os.path.join(HERE, "web"))
+        file_path = os.path.realpath(
+            os.path.join(allowed_dir, path.lstrip("/"))
+        )
+
+        # Prevent access outside the web folder
+        if not file_path.startswith(allowed_dir + os.sep):
+            return self.reply(403, {"error": "forbidden"})
+
+        if not os.path.isfile(file_path):
+            return self.reply(404, {"error": "file not found"})
+
+        content_type = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
+
+        with open(file_path, "rb") as f:
+            self.reply(200, f.read(), content_type)
+
     def reply(self, code, obj, ctype="application/json"):
         body = obj if isinstance(obj, bytes) else json.dumps(obj, separators=(",", ":")).encode()
         self.send_response(code)
@@ -46,15 +67,18 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+
         if path == "/":
             with open(os.path.join(HERE, "web", "index.html"), "rb") as f:
                 self.reply(200, f.read(), "text/html; charset=utf-8")
+
         elif path == "/api/teachers":  # public: names + places only, never tag ids
             rows = run("""select t.name, r.location, s.ts from teachers t
                           left join sightings s on s.uid = t.uid
                           left join readers r on r.id = s.reader
                           where t.visible = 1 order by t.name collate nocase""")
             self.reply(200, {"now": int(time.time()), "teachers": rows})
+
         elif path == "/api/admin":
             if not self.key_ok("X-Admin-Key", ADMIN_KEY):
                 return self.reply(401, {"error": "key"})
@@ -65,6 +89,11 @@ class H(BaseHTTPRequestHandler):
                 "readers": run("select id, location from readers order by id"),
                 "teachers": run("select uid, name, visible from teachers order by name collate nocase"),
             })
+
+        # ADDED: Serve image and CSS files
+        elif path.startswith("/assets/") or path == "/styles.css":
+            self.serve_static(path)
+
         else:
             self.reply(404, {"error": "not found"})
 
@@ -78,6 +107,7 @@ class H(BaseHTTPRequestHandler):
                 raise ValueError
         except ValueError:
             return self.reply(400, {"error": "bad json"})
+
         path = self.path.split("?")[0]
 
         if path == "/api/scan":  # called by the ESP32 reader nodes
