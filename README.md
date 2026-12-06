@@ -14,7 +14,7 @@ Open [the faculty directory](http://127.0.0.1:8000/). The server uses Python’s
 
 ## Connect one ESP32 reader
 
-Follow the [ESP32 wiring and setup guide](docs/ESP32-NFC-Setup.md). Connect the server PC and the ESP32 to the same 2.4 GHz network. Copy [the reader configuration template](src/reader_config.example.h) to `src/reader_config.h` and fill in the Wi-Fi settings. Run `ipconfig` to find the PC’s IPv4 address and set the firmware URL to `http://<PC-IPv4>:8000/api/scan`.
+Follow the [ESP32 wiring and setup guide](docs/ESP32-NFC-Setup.md) (covers both the **HW-147C** and **RFID-RC522 v1.3.3** modules). Connect the server PC and the ESP32 to the same 2.4 GHz network. Copy [the reader configuration template](src/reader_config.example.h) to `src/reader_config.h` and fill in the Wi-Fi settings. Readers automatically discover `server.py` on the local network over UDP port `8001` (`DISCOVERY_PORT`) — `TRACKER_SERVER_URL` is only needed as a fallback if UDP broadcast is blocked.
 
 ```powershell
 pio device list
@@ -22,11 +22,11 @@ pio run -e si512_tracker -t upload --upload-port COM4
 pio device monitor -p COM4 -b 115200
 ```
 
-Replace `COM4` with the board’s actual port. The default reader ID is `CC101`. The tested board reports `Reader VersionReg: 0x82` at startup and `HTTP 200` after a successful tap.
+Replace `COM4` with the board’s actual port. The default reader ID is `CC101` (also advertised as the board’s Wi-Fi hostname). Both tested HW-147C and RFID-RC522 v1.3.3 boards report `Reader VersionReg: 0x82` at startup, print `Discovered server: http://<PC-IPv4>:8000/api/scan`, and return `HTTP 200` after a successful tap.
 
 ## Add more readers
 
-Give each ESP32 a unique reader ID. Use the same server URL and reader key on all boards. The [multiple-reader setup](docs/ESP32-NFC-Setup.md#add-more-reader-nodes) explains how to flash each board, name its room, and verify that a tag updates the directory across rooms.
+Give each ESP32 a unique reader ID (for example `CC101` and `CCIT_OFFICE`). Use the same Wi-Fi network and reader key on all boards; if using a phone hotspot, make sure its connected-devices limit is set to **Unlimited** (or at least 4+). The [multiple-reader setup](docs/ESP32-NFC-Setup.md#add-more-reader-nodes) explains how to flash each board, name its room, and verify that a tag updates the directory across rooms.
 
 ## Assign a tag and rehearse the defense
 

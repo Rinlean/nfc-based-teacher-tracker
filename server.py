@@ -1,11 +1,13 @@
 
 """Teacher tracker server. Stdlib only. Run: python server.py  ->  http://<laptop-ip>:8000"""
-import hmac, json, os, re, sqlite3, time, mimetypes
+import hmac, json, os, re, socket, sqlite3, threading, time, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.environ.get("TRACKER_DB", os.path.join(HERE, "tracker.db"))
 PORT = int(os.environ.get("PORT", 8000))
+DISCOVERY_PORT = int(os.environ.get("DISCOVERY_PORT", 8001))
+DISCOVERY_PING = b"TEACHER_TRACKER_DISCOVER"
 READER_KEY = os.environ.get("READER_KEY", "reader-demo-key")  # must match the ESP32 firmware
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "admin-demo-key")
 UID = re.compile(r"[0-9A-F]{8,20}")      # 4/7/10-byte NFC UID as hex
@@ -161,9 +163,36 @@ class H(BaseHTTPRequestHandler):
             self.reply(404, {"error": "not found"})
 
 
+def start_discovery():
+    if DISCOVERY_PORT <= 0:
+        return
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        sock.bind(("0.0.0.0", DISCOVERY_PORT))
+    except OSError as exc:
+        sock.close()
+        print(f"WARNING: UDP auto-discovery unavailable on port {DISCOVERY_PORT}: {exc}")
+        return
+    reply = f"TEACHER_TRACKER:{PORT}".encode()
+
+    def loop():
+        while True:
+            try:
+                data, addr = sock.recvfrom(64)
+                if data.strip() == DISCOVERY_PING:
+                    sock.sendto(reply, addr)
+            except OSError:
+                break
+
+    threading.Thread(target=loop, daemon=True).start()
+    print(f"Auto-discovery listening on UDP port {DISCOVERY_PORT}")
+
+
 if __name__ == "__main__":
     init()
     if READER_KEY == "reader-demo-key" or ADMIN_KEY == "admin-demo-key":
         print("WARNING: default demo keys in use. Set READER_KEY and ADMIN_KEY before anyone else is on the network.")
+    start_discovery()
     print(f"Serving on port {PORT}")
     ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()

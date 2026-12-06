@@ -6,9 +6,18 @@
 
 class Si512Reader : public MFRC522 {
  public:
+  static constexpr uint8_t RST_PIN = 22;
+
   Si512Reader() : MFRC522(27, MFRC522::UNUSED_PIN) {}
 
   void begin() {
+    // Hardware-reset readers that wire RST to GPIO22 (e.g. RC522); harmless if RST is unconnected.
+    pinMode(RST_PIN, OUTPUT);
+    digitalWrite(RST_PIN, LOW);
+    delay(5);
+    digitalWrite(RST_PIN, HIGH);
+    delay(50);
+
     SPI.begin(18, 19, 23, 27);
     PCD_Init();
     PCD_WriteRegister(TxModeReg, 0);

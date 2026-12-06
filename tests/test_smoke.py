@@ -1,5 +1,5 @@
 """Smoke test with a temporary database. Run: python tests/test_smoke.py"""
-import json, os, subprocess, sys, tempfile, time, urllib.request, urllib.error
+import json, os, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error
 from pathlib import Path
 
 PORT = 8765
@@ -19,7 +19,7 @@ def call(path, body=None, headers=None):
 scan = lambda uid, key=RK, reader="CC101": call("/api/scan", {"reader": reader, "uid": uid}, {"X-Reader-Key": key})
 admin = lambda path, body=None: call(path, body, {"X-Admin-Key": AK})
 
-env = dict(os.environ, PORT=str(PORT), READER_KEY=RK, ADMIN_KEY=AK, TRACKER_DB=os.path.join(tempfile.mkdtemp(), "t.db"))
+env = dict(os.environ, PORT=str(PORT), DISCOVERY_PORT=str(PORT + 1), READER_KEY=RK, ADMIN_KEY=AK, TRACKER_DB=os.path.join(tempfile.mkdtemp(), "t.db"))
 srv = subprocess.Popen([sys.executable, str(Path(__file__).resolve().parents[1] / "server.py")], env=env)
 try:
     for _ in range(50):  # wait for the port
@@ -70,6 +70,11 @@ try:
         assert "enable-alerts-btn" not in html and "notify-btn" not in html
     with urllib.request.urlopen(BASE + "/assets/teacherTracker.png", timeout=3) as r:
         assert r.status == 200
+
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+        udp.settimeout(2)
+        udp.sendto(b"TEACHER_TRACKER_DISCOVER", ("127.0.0.1", PORT + 1))
+        assert udp.recvfrom(64)[0] == f"TEACHER_TRACKER:{PORT}".encode()
 
     admin("/api/admin/teacher", {"uid": "04AABBCC", "name": ""})       # empty name removes
     assert call("/api/teachers")[1]["teachers"] == []

@@ -1,11 +1,12 @@
-// Reader node: ESP32 + HW-147C (Si512 over SPI). Tap a tag -> POST {"reader","uid"} to the server.
+// Reader node: ESP32 + HW-147C or RFID-RC522 (Si512/MFRC522 over SPI). Tap a tag -> POST {"reader","uid"} to the server.
 // PlatformIO installs MFRC522 and its dependencies. Board: ESP32 Dev Module.
 //
-// Wiring (SPI mode: switch 1 away from ON, switch 2 toward ON):
-//   VCC -> 3V3   GND -> GND   SCK -> GPIO18   MISO -> GPIO19   MOSI -> GPIO23   SS -> GPIO27
+// Wiring (HW-147C SPI switches: 1 away from ON, 2 toward ON; RC522 labels SS as SDA and wires RST -> GPIO22):
+//   VCC/3.3V -> 3V3   GND -> GND   SCK -> GPIO18   MISO -> GPIO19   MOSI -> GPIO23   SS/SDA -> GPIO27   RST -> GPIO22 (RC522)
 //
 // LED: 1 long blink = known teacher, 2 short = tag recorded but not assigned yet, 5 fast = failed.
 #include <WiFi.h>
+#include <WiFiUdp.h>
 #include <HTTPClient.h>
 #include "si512_reader.h"
 #if __has_include("reader_config.h")
@@ -28,6 +29,10 @@ const char* READER_KEY = "reader-demo-key";                      // same as READ
 const char* READER_ID  = TRACKER_READER_ID;                      // unique per node
 
 const int LED = 2;
+const uint16_t DISCOVERY_PORT = 8001;
+const char* DISCOVERY_PING = "TEACHER_TRACKER_DISCOVER";
+String serverUrl = SERVER_URL;
+bool serverDiscovered = false;
 Si512Reader nfc;
 
 void blink(int n, int ms) {
@@ -38,8 +43,62 @@ void blink(int n, int ms) {
 }
 
 void connectWifi() {
+  WiFi.mode(WIFI_STA);
+  WiFi.setHostname(READER_ID);
+  WiFi.setSleep(false);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   for (int i = 0; i < 30 && WiFi.status() != WL_CONNECTED; i++) delay(500);  // 15 s max
+}
+
+bool discoverServer(uint32_t timeoutMs = 1500) {
+  if (WiFi.status() != WL_CONNECTED) return false;
+  WiFiUDP udp;
+  if (!udp.begin(0)) return false;
+
+  const uint32_t deadline = millis() + timeoutMs;
+  uint32_t lastSend = 0;
+  while ((int32_t)(deadline - millis()) > 0) {
+    if (lastSend == 0 || millis() - lastSend >= 400) {
+      const IPAddress targets[2] = {WiFi.broadcastIP(), IPAddress(255, 255, 255, 255)};
+      for (const IPAddress& ip : targets) {
+        udp.beginPacket(ip, DISCOVERY_PORT);
+        udp.write(reinterpret_cast<const uint8_t*>(DISCOVERY_PING), strlen(DISCOVERY_PING));
+        udp.endPacket();
+      }
+      lastSend = millis();
+    }
+    const int len = udp.parsePacket();
+    if (len > 0) {
+      char buf[64] = {0};
+      const int n = udp.read(buf, sizeof(buf) - 1);
+      buf[n > 0 ? n : 0] = '\0';
+      if (strncmp(buf, "TEACHER_TRACKER:", 16) == 0) {
+        const int port = atoi(buf + 16);
+        if (port > 0 && port <= 65535) {
+          serverUrl = "http://" + udp.remoteIP().toString() + ":" + String(port) + "/api/scan";
+          serverDiscovered = true;
+          Serial.printf("Discovered server: %s\n", serverUrl.c_str());
+          udp.stop();
+          return true;
+        }
+      }
+    }
+    delay(20);
+  }
+  udp.stop();
+  return false;
+}
+
+int postScan(const String& body, String& res) {
+  HTTPClient http;
+  http.setTimeout(3000);  // a dead server must not freeze the reader
+  http.begin(serverUrl);
+  http.addHeader("Content-Type", "application/json");
+  http.addHeader("X-Reader-Key", READER_KEY);
+  const int code = http.POST(body);
+  res = code > 0 ? http.getString() : "";
+  http.end();
+  return code;
 }
 
 void sendScan(const char* uid) {
@@ -51,15 +110,14 @@ void sendScan(const char* uid) {
     return;
   }
 
-  HTTPClient http;
-  http.setTimeout(3000);  // a dead server must not freeze the reader
-  http.begin(SERVER_URL);
-  http.addHeader("Content-Type", "application/json");
-  http.addHeader("X-Reader-Key", READER_KEY);
+  if (!serverDiscovered) discoverServer(1000);
+
   String body = String("{\"reader\":\"") + READER_ID + "\",\"uid\":\"" + uid + "\"}";
-  int code = http.POST(body);
-  String res = code > 0 ? http.getString() : "";
-  http.end();
+  String res;
+  int code = postScan(body, res);
+  if (code <= 0 && discoverServer(1500)) {
+    code = postScan(body, res);
+  }
 
   Serial.printf("%s -> HTTP %d %s\n", uid, code, res.c_str());
   if (code != 200) blink(5, 80);
@@ -71,8 +129,15 @@ void setup() {
   Serial.begin(115200);
   pinMode(LED, OUTPUT);
   nfc.begin();
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) {
+    Serial.printf("WiFi disconnected (reason %u)\n", info.wifi_sta_disconnected.reason);
+  }, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   connectWifi();
-  if (WiFi.status() == WL_CONNECTED) Serial.println(WiFi.localIP());
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println(WiFi.localIP());
+    discoverServer(1500);
+  }
+  Serial.printf("Reader ID: %s -> %s\n", READER_ID, serverUrl.c_str());
   Serial.println(WiFi.status() == WL_CONNECTED ? "Ready" : "WiFi failed, will retry on next tap");
 }
 
@@ -87,11 +152,11 @@ void loop() {
   }
   nfc.PICC_HaltA();
 
-  // Throttle repeated reads while a card stays near the antenna: send once, then wait 3 s.
+  // Throttle repeated reads while a card stays near the antenna: send once, then wait 1 s.
   static String lastUid;
-  static uint32_t lastRead = 0;
-  bool repeat = lastUid == hex && millis() - lastRead < 3000;
+  static uint32_t lastSent = 0;
+  if (lastUid == hex && millis() - lastSent < 1000) return;
   lastUid = hex;
-  lastRead = millis();
-  if (!repeat) sendScan(hex);
+  lastSent = millis();
+  sendScan(hex);
 }
